@@ -1,0 +1,15 @@
+{
+  "placeable.configuration.placement": "Placement Rules",
+  "placeable.configuration.placement.placement_blacklist": "Placement Blacklist",
+  "placeable.configuration.placement.worldgen_blacklist": "Worldgen Surface Blacklist",
+  "placeable.configuration.placement.plant_placement_blacklist": "Plant Placement Blacklist",
+  "placeable.configuration.placement.plant_worldgen_blacklist": "Plant Worldgen Blacklist",
+  "placeable.configuration.placement.disable_expanded_worldgen_placement": "Disable Expanded Worldgen Placement",
+  "placeable.configuration.placement.additional_placeable_plants": "Additional Placeable Plants",
+  "placeable.configuration.placement_blacklist": "Placement Blacklist",
+  "placeable.configuration.worldgen_blacklist": "Worldgen Surface Blacklist",
+  "placeable.configuration.plant_placement_blacklist": "Plant Placement Blacklist",
+  "placeable.configuration.plant_worldgen_blacklist": "Plant Worldgen Blacklist",
+  "placeable.configuration.disable_expanded_worldgen_placement": "Disable Expanded Worldgen Placement",
+  "placeable.configuration.additional_placeable_plants": "Additional Placeable Plants"
+}

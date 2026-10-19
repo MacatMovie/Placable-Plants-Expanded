@@ -1,0 +1,29 @@
+package it.bisumto.placeable.mixin;
+
+import it.bisumto.placeable.Placeable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.DryVegetationBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(DryVegetationBlock.class)
+public class DryVegetationBlockMixin {
+
+    // PLACEABLE
+    @Inject(method = "mayPlaceOn", at = @At("HEAD"), cancellable = true)
+    public void canPlantAnywhere(BlockState floor, BlockGetter world, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        BlockState plant = ((DryVegetationBlock) (Object) this).defaultBlockState();
+        if (Placeable.shouldSkipExpandedPlacement(plant, world)) {
+            return;
+        }
+
+        if (Placeable.isValidFloor(floor, world, pos)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+}
