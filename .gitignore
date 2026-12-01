@@ -1,0 +1,18 @@
+# Gradle and generated build output
+.gradle/
+**/build/
+/dist/
+/logs/
+**/run/
+**/runs/
+
+# IDE and local machine files
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+__pycache__/

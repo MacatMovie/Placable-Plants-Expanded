@@ -33,7 +33,7 @@ public class PlantBlockMixin {
                 return;
             }
         }
-        if (Placeable.isValidFloor(world, pos))
+        if (Placeable.isValidFloor(state, world, pos))
             cir.setReturnValue(true);
     }
 

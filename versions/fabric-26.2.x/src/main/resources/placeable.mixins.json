@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "it.bisumto.placeable.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BambooSaplingBlockMixin",
+    "BigDripleafBlockMixin",
+    "BigDripleafSteamBlockMixin",
+    "DryVegetationBlockMixin",
+    "PlantBlockMixin",
+    "SaplingBlockMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

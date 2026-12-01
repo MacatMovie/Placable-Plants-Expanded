@@ -54,8 +54,13 @@ public final class PlaceableConfigScreen extends Screen {
                     "Edit... (" + PlaceableUiValues.read(i).size() + ")";
             addRenderableWidget(Button.builder(Component.literal(value), button -> {
                 if (index == 5) {
-                    PlaceableUiValues.setWorldgenEnabled(!PlaceableUiValues.worldgenEnabled());
-                    rebuild();
+                    try {
+                        PlaceableUiValues.setWorldgenEnabled(!PlaceableUiValues.worldgenEnabled());
+                        rebuild();
+                    } catch (RuntimeException exception) {
+                        button.setMessage(Component.literal("Save failed"));
+                        button.setTooltip(Tooltip.create(Component.literal("Could not save config: " + exception.getMessage())));
+                    }
                 } else {
                     PlaceableScreenNavigation.open(minecraft, new EntryScreen(this, index));
                 }

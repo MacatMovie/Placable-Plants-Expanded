@@ -72,6 +72,14 @@ if(!$jdk){
  Write-Host "Or set JAVA${JavaVersion}_HOME to its installation folder (containing release and bin\javac.exe)."
  throw "Missing Java $JavaVersion JDK for $Target. Current JAVA_HOME: $env:JAVA_HOME"
 }
+if ($Target -eq 'fabric-1.20.1') {
+ $java17=$null
+ $toolchainCandidates=@([Environment]::GetEnvironmentVariable('JAVA17_HOME')) + @($candidates)
+ foreach($candidate in $toolchainCandidates){if((Get-JavaMajor $candidate) -eq 17){$java17=$candidate;break}}
+ if(!$java17){throw 'Fabric 1.20.1 requires a Java 17 JDK for compilation alongside the Java 21 Gradle JVM. Set JAVA17_HOME.'}
+ # Gradle toolchain discovery also supports this explicit environment variable.
+ $env:JAVA17_HOME=$java17
+}
 $env:JAVA_HOME=$jdk
 $env:PATH=(Join-Path $jdk 'bin')+';'+$env:PATH
 Write-Host "Using Java $JavaVersion at $jdk"
@@ -102,11 +110,16 @@ try {
  $gradleExit = $LASTEXITCODE
  if ($gradleExit -ne 0) { throw "Gradle build exited with $gradleExit for $Target. See $LogPath" }
  $expectedName = switch ($Target) {
-  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.1.0.jar' }
-  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.1.0.jar' }
-  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.1.0.jar' }
-  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.1.0.jar' }
-  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.1.0.jar' }
+  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.2.0.jar' }
+  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.2.0.jar' }
+  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.2.0.jar' }
+  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.2.0.jar' }
+  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.2.0.jar' }
+  'fabric-1.20.1' { 'PlacablePlants-Expanded-Fabric-1.20.1-v1.2.0.jar' }
+  'fabric-1.21.1' { 'PlacablePlants-Expanded-Fabric-1.21.1-v1.2.0.jar' }
+  'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.0.jar' }
+  'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.0.jar' }
+  'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.0.jar' }
   default { throw "Unknown build target: $Target" }
  }
  $jars = @(Get-ChildItem (Join-Path $project 'build\libs') -Filter $expectedName -File -ErrorAction SilentlyContinue)

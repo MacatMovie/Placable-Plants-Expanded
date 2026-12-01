@@ -1,0 +1,61 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+version = mod_version
+group = 'it.bisumto'
+base { archivesName = 'placeable_plants_expanded' }
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+    mavenCentral()
+}
+
+// Loom 1.16 may route all LWJGL modules exclusively to Maven Central.
+// Mojang's patched FreeType JARs are published on its own library server.
+// Keep the Minecraft-declared version and allow artifact-only fallback in that repository.
+repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+    if (repo.name == 'MavenCentralLWJGL') {
+        repo.artifactUrls('https://libraries.minecraft.net/')
+        repo.metadataSources {
+            mavenPom()
+            artifact()
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    compileOnly("maven.modrinth:modmenu:${modmenu_version}") { transitive = false }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version.toInteger())
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version.toInteger()
+}
+
+// Share the tested loader-neutral sources and the existing per-Minecraft GUI.
+def upstream = file('../../common/src/26x/java').canonicalFile
+def loaderSpecific = ['Placeable.java', 'PlaceableConfig.java', 'PlaceableClientConfig.java', 'PlaceableUiValues.java'] as Set
+sourceSets.main.java {
+    srcDir upstream
+    srcDir '../../common/src/main/java'
+    srcDir '../../common/src/fabric/java'
+    srcDir '../../common/src/fabric-26x/java'
+    srcDir '../../common/src/26.2plus/java'
+    exclude { element ->
+        !element.directory && loaderSpecific.contains(element.file.name) &&
+            element.file.canonicalFile.toPath().startsWith(upstream.toPath())
+    }
+}
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+
+def outputName = "PlacablePlants-Expanded-Fabric-${minecraft_target_label}-v${project.version}.jar"
+tasks.named('jar', Jar) { archiveFileName = outputName }
+
+tasks.named('jar', Jar) { from('LICENSE') }

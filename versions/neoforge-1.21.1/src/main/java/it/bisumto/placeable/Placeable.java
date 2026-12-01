@@ -1,12 +1,14 @@
 package it.bisumto.placeable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -34,17 +36,17 @@ public class Placeable {
         LOGGER.info("Placeable loaded");
     }
 
-    public static boolean isValidFloor(LevelReader world, BlockPos pos) {
+    public static boolean isValidFloor(BlockState plant, LevelReader world, BlockPos pos) {
         // Avoid force-loading chunks during survival checks.
         // In 1.21.x, LevelReader does not expose getChunk(BlockPos), so use the lightweight loaded-area checks.
         BlockPos below = pos.below();
         if (!world.hasChunkAt(below)) {
             return false;
         }
-        return isValidFloor(world.getBlockState(below), world, below);
+        return isValidFloor(plant, world.getBlockState(below), world, below);
     }
 
-    public static boolean isValidFloor(BlockState floor, BlockGetter world, BlockPos pos) {
+    public static boolean isValidFloor(BlockState plant, BlockState floor, BlockGetter world, BlockPos pos) {
         boolean worldgen = isWorldgenCheck(world);
         if (PlaceableConfig.shouldSkipExpandedWorldgenPlacement(worldgen)) {
             return false;
@@ -52,6 +54,18 @@ public class Placeable {
 
         if (PlaceableConfig.isBlacklistedFloor(floor, worldgen)) {
             return false;
+        }
+
+        // Terrain slabs inherit their source block's expanded-placement blacklist rules.
+        // Native slab behavior is untouched: false here merely declines our extra allowance.
+        BlockState base = TerrainSlabsCompat.baseState(floor);
+        if (base != null) {
+            if (PlaceableConfig.isBlacklistedFloor(base, worldgen)
+                    || !TerrainSlabsCompat.allowsPlacement(plant, floor, world, pos)) {
+                return false;
+            }
+            return base.isFaceSturdy(world, pos, Direction.UP, SupportType.RIGID)
+                    || base.is(BlockTags.LEAVES) || base.is(Blocks.DIRT_PATH);
         }
 
         return Block.canSupportRigidBlock(world, pos) || floor.is(BlockTags.LEAVES) || floor.is(Blocks.DIRT_PATH);

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "placeable",
+  "version": "${version}",
+  "name": "Placeable Plants: Expanded",
+  "description": "An unofficial expanded fork of Placeable Plants with broad vanilla and modded plant support.",
+  "authors": [
+    "BisUmTo",
+    "MacatMovie"
+  ],
+  "license": "MIT",
+  "icon": "assets/placeable/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "it.bisumto.placeable.Placeable"
+    ],
+    "modmenu": [
+      "it.bisumto.placeable.PlaceableModMenu"
+    ]
+  },
+  "mixins": [
+    "placeable.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.20.1",
+    "java": ">=17"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

@@ -21,7 +21,7 @@ public class DeadBushBlockMixin {
             return;
         }
 
-        if (Placeable.isValidFloor(floor, world, pos))
+        if (Placeable.isValidFloor(plant, floor, world, pos))
             cir.setReturnValue(true);
     }
 

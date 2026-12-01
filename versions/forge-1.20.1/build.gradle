@@ -18,7 +18,7 @@ apply plugin: 'org.spongepowered.mixin'
 
 group = 'it.bisumto'
 // Mod version
-version = '1.1.0'
+version = '1.2.0'
 
 java {
     archivesBaseName = 'placeable_plants_expanded'
