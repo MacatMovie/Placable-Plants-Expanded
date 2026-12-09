@@ -120,6 +120,8 @@ try {
   'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.0.jar' }
   'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.0.jar' }
   'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.0.jar' }
+  'neoforge-26.4.x' { 'PlacablePlants-Expanded-NeoForge-26.4.x-v1.2.0.jar' }
+  'fabric-26.4.x' { 'PlacablePlants-Expanded-Fabric-26.4.x-v1.2.0.jar' }
   default { throw "Unknown build target: $Target" }
  }
  $jars = @(Get-ChildItem (Join-Path $project 'build\libs') -Filter $expectedName -File -ErrorAction SilentlyContinue)

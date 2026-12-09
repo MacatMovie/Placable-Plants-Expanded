@@ -1,0 +1,178 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.149'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    gradleVersion = '9.8.2'
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = 'placeable_plants_expanded'
+}
+
+// Minecraft 26.x runs on Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude 'src/generated/**/.cache'
+}
+
+repositories {
+}
+
+// Use MDG's binary pipeline as in the preceding Minecraft targets.
+// Resolve a concrete final-release-family version (never a Minecraft snapshot).
+def selectedNeoVersion = providers.gradleProperty('neo_version').get()
+if (selectedNeoVersion == 'auto') {
+    if (gradle.startParameter.offline) {
+        throw new GradleException('Offline 26.4 builds require an exact neo_version in gradle.properties.')
+    }
+    def metadataUrl = URI.create('https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml').toURL()
+    def versions
+    try {
+        def connection = metadataUrl.openConnection()
+        connection.connectTimeout = 15000
+        connection.readTimeout = 15000
+        connection.inputStream.withCloseable { stream ->
+            versions = new groovy.xml.XmlSlurper().parse(stream).versioning.versions.version.collect { it.text().trim() }
+        }
+    } catch (Exception e) {
+        throw new GradleException('Could not read NeoForge Maven metadata. Set neo_version to an exact published 26.4.0 version in gradle.properties and retry.', e)
+    }
+    def candidates = versions.findAll { it ==~ /26\.4\.0\.\d+(-beta)?/ }
+    if (candidates.isEmpty()) {
+        throw new GradleException('No NeoForge build for final Minecraft 26.4 is listed in the official Maven repository yet. Retry once one is published, or set neo_version explicitly.')
+    }
+    selectedNeoVersion = candidates.max { v ->
+        // Prefer the highest build number, and stable over beta at the same number.
+        v.tokenize('.-')[3].toLong() * 2 + (v.endsWith('-beta') ? 0 : 1)
+    }
+}
+if (!(selectedNeoVersion ==~ /26\.4\.0\.\d+(-beta)?/)) {
+    throw new GradleException("Invalid NeoForge 26.4 release-family version: ${selectedNeoVersion}")
+}
+logger.lifecycle("Using NeoForge ${selectedNeoVersion} for Minecraft 26.4")
+
+neoForge {
+    enable {
+        version = selectedNeoVersion
+        disableRecompilation = true
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+tasks.named('jar', Jar).configure {
+    archiveFileName = "PlacablePlants-Expanded-NeoForge-${minecraft_target_label}-v${project.version}.jar"
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : 'BisUmTo, MacatMovie',
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : project.version,
+                'Implementation-Vendor'   : 'BisUmTo, MacatMovie',
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : selectedNeoVersion,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven { url "file://${project.projectDir}/repo" }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// Shared, single-source Java logic across supported Minecraft targets.
+sourceSets.main.java.srcDir(rootProject.file('../../common/src/main/java'))
+def upstream = rootProject.file('../../common/src/26x/java').canonicalFile
+sourceSets.main.java {
+    srcDir upstream
+    srcDir rootProject.file('../../common/src/26.4/java')
+    exclude { element ->
+        !element.directory && element.file.name == 'PlaceableConfigScreen.java' &&
+            element.file.canonicalFile.toPath().startsWith(upstream.toPath())
+    }
+}
+sourceSets.main.java.srcDir(rootProject.file('../../common/src/26.2plus/java'))
