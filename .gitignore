@@ -1,0 +1,34 @@
+# Gradle caches and build outputs
+/.gradle-user-home/
+/.gradle/
+/build/
+/versions/*/.gradle/
+/versions/*/.gradle-user-home/
+/versions/*/build/
+/versions/*/.loom-cache/
+
+# Build script outputs and Minecraft development runs
+/dist/
+/logs/
+/versions/*/run/
+/versions/*/runs/
+/versions/*/src/generated/resources/.cache/
+
+# Local IDE metadata and compiler output
+/.idea/
+/.vscode/
+/out/
+/versions/*/.idea/
+/versions/*/.vscode/
+/versions/*/out/
+*.iml
+
+# Local logs, JVM crash reports, and editor temporary files
+*.log
+hs_err_pid*
+replay_pid*
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db

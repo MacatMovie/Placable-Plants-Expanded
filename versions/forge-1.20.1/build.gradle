@@ -18,7 +18,7 @@ apply plugin: 'org.spongepowered.mixin'
 
 group = 'it.bisumto'
 // Mod version
-version = '1.2.0'
+version = '1.2.1'
 
 java {
     archivesBaseName = 'placeable_plants_expanded'
@@ -30,6 +30,7 @@ def mcVersion = '1.20.1'
 def loaderTag = 'forge'
 
 tasks.named('jar', Jar).configure {
+    from('LICENSE')
     archiveFileName = "PlacablePlants-Expanded-Forge-1.20.1-v${project.version}.jar"
 }
 

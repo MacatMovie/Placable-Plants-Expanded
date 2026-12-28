@@ -110,18 +110,18 @@ try {
  $gradleExit = $LASTEXITCODE
  if ($gradleExit -ne 0) { throw "Gradle build exited with $gradleExit for $Target. See $LogPath" }
  $expectedName = switch ($Target) {
-  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.2.0.jar' }
-  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.2.0.jar' }
-  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.2.0.jar' }
-  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.2.0.jar' }
-  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.2.0.jar' }
-  'fabric-1.20.1' { 'PlacablePlants-Expanded-Fabric-1.20.1-v1.2.0.jar' }
-  'fabric-1.21.1' { 'PlacablePlants-Expanded-Fabric-1.21.1-v1.2.0.jar' }
-  'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.0.jar' }
-  'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.0.jar' }
-  'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.0.jar' }
-  'neoforge-26.4.x' { 'PlacablePlants-Expanded-NeoForge-26.4.x-v1.2.0.jar' }
-  'fabric-26.4.x' { 'PlacablePlants-Expanded-Fabric-26.4.x-v1.2.0.jar' }
+  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.2.1.jar' }
+  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.2.1.jar' }
+  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.2.1.jar' }
+  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.2.1.jar' }
+  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.2.1.jar' }
+  'fabric-1.20.1' { 'PlacablePlants-Expanded-Fabric-1.20.1-v1.2.1.jar' }
+  'fabric-1.21.1' { 'PlacablePlants-Expanded-Fabric-1.21.1-v1.2.1.jar' }
+  'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.1.jar' }
+  'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.1.jar' }
+  'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.1.jar' }
+  'neoforge-26.4.x' { 'PlacablePlants-Expanded-NeoForge-26.4.x-v1.2.1.jar' }
+  'fabric-26.4.x' { 'PlacablePlants-Expanded-Fabric-26.4.x-v1.2.1.jar' }
   default { throw "Unknown build target: $Target" }
  }
  $jars = @(Get-ChildItem (Join-Path $project 'build\libs') -Filter $expectedName -File -ErrorAction SilentlyContinue)

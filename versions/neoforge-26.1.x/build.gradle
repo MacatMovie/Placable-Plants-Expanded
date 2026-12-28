@@ -71,6 +71,7 @@ configurations {
 }
 
 tasks.named('jar', Jar).configure {
+    from('LICENSE')
     archiveFileName = "PlacablePlants-Expanded-NeoForge-${minecraft_target_label}-v${project.version}.jar"
     manifest {
         attributes([

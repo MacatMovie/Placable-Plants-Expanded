@@ -2,6 +2,7 @@ package it.bisumto.placeable.mixin;
 
 import it.bisumto.placeable.Placeable;
 import it.bisumto.placeable.PlaceableConfig;
+import it.bisumto.placeable.SaplingGrowthSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.CropBlock;
@@ -29,7 +30,8 @@ public class PlantBlockMixin {
         // In Minecraft 26.1.x, many plants now share VegetationBlock as their common parent.
         Object self = this;
         if (self instanceof CropBlock || self instanceof NetherWartBlock || self instanceof SweetBerryBushBlock || self instanceof SaplingBlock) {
-            if (!PlaceableConfig.isAdditionalPlaceablePlant(state)) {
+            if ((self instanceof SaplingBlock && SaplingGrowthSupport.isCheckingSupport(state))
+                    || !PlaceableConfig.isAdditionalPlaceablePlant(state)) {
                 return;
             }
         }

@@ -12,18 +12,18 @@ echo.
 echo ============================================================
 echo Placable Plants Expanded - BUILD SELECTED
 echo ============================================================
-echo   1 Forge    1.20.1   v1.2.0   [Gradle 8.1.1,  Java 17]
-echo   2 NeoForge 1.21.1   v1.2.0   [Gradle 8.14.3, Java 21]
-echo   3 NeoForge 26.1.x   v1.2.0 [Gradle 9.5.1,  Java 25]
-echo   4 NeoForge 26.2.x   v1.2.0 [Gradle 9.5.1,  Java 25]
-echo   5 NeoForge 26.3.x   v1.2.0 [Gradle 9.6.1,  Java 25]
-echo   6 Fabric   1.20.1   v1.2.0   [Gradle 8.14.3, Java 21]
-echo   7 Fabric   1.21.1   v1.2.0   [Gradle 8.14.3, Java 21]
-echo   8 Fabric   26.1.x   v1.2.0   [Gradle 9.5.1, Java 25]
-echo   9 Fabric   26.2.x   v1.2.0   [Gradle 9.5.1, Java 25]
-echo   10 Fabric   26.3.x   v1.2.0   [Gradle 9.6.1, Java 25]
-echo   11 NeoForge 26.4.x   v1.2.0 [Gradle 9.8.2,  Java 25]
-echo   12 Fabric   26.4.x   v1.2.0 [Gradle 9.8.2,  Java 25]
+echo   1 Forge    1.20.1   v1.2.1   [Gradle 8.1.1,  Java 17]
+echo   2 NeoForge 1.21.1   v1.2.1   [Gradle 8.14.3, Java 21]
+echo   3 NeoForge 26.1.x   v1.2.1 [Gradle 9.5.1,  Java 25]
+echo   4 NeoForge 26.2.x   v1.2.1 [Gradle 9.5.1,  Java 25]
+echo   5 NeoForge 26.3.x   v1.2.1 [Gradle 9.6.1,  Java 25]
+echo   6 Fabric   1.20.1   v1.2.1   [Gradle 8.14.3, Java 21]
+echo   7 Fabric   1.21.1   v1.2.1   [Gradle 8.14.3, Java 21]
+echo   8 Fabric   26.1.x   v1.2.1   [Gradle 9.5.1, Java 25]
+echo   9 Fabric   26.2.x   v1.2.1   [Gradle 9.5.1, Java 25]
+echo   10 Fabric   26.3.x   v1.2.1   [Gradle 9.6.1, Java 25]
+echo   11 NeoForge 26.4.x   v1.2.1 [Gradle 9.8.2,  Java 25]
+echo   12 Fabric   26.4.x   v1.2.1 [Gradle 9.8.2,  Java 25]
 echo.
 echo Select one or several builds, e.g. 1,2,5 or 1 2 5.
 echo A = ALL twelve targets.
