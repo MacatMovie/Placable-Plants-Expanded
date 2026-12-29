@@ -2,10 +2,13 @@ param(
  [Parameter(Mandatory=$true)][string]$Target,
  [Parameter(Mandatory=$true)][string]$GradleVersion,
  [Parameter(Mandatory=$true)][int]$JavaVersion,
- [string]$LogPath
+ [string]$LogPath,
+ [switch]$Clean
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+. (Join-Path $PSScriptRoot 'Build-Guard.ps1')
+function Invoke-PlacableBuild {
 $project=Join-Path $root "versions\$Target"
 if (!(Test-Path (Join-Path $project 'build.gradle'))) { throw "Missing project: $project" }
 $globalGradleDir = 'C:\Gradle'
@@ -94,39 +97,39 @@ if (!(Test-Path -LiteralPath $gradleCmd -PathType Leaf)) {
 }
 Write-Host "Using global Gradle $GradleVersion from $gradleDir" -ForegroundColor DarkGray
 $previousGradleHome = $env:GRADLE_USER_HOME
-$gradleUserHome = Join-Path $root '.gradle-user-home'
+$gradleUserHome = $env:GRADLE_USER_HOME
 New-Item -ItemType Directory -Force -Path $gradleUserHome | Out-Null
 $env:GRADLE_USER_HOME = $gradleUserHome
 Push-Location $project
 try {
  Write-Host "=== $Target | Java $JavaVersion | Gradle $GradleVersion ===" -ForegroundColor Cyan
  Write-Host "Log: $LogPath" -ForegroundColor DarkGray
- $gradleArgs = '--console=plain --no-daemon --no-watch-fs build'
+ $gradleArgs = @('--console=plain', '--no-daemon', '--no-watch-fs')
+ if ($Clean) { $gradleArgs += 'clean' }
+ $gradleArgs += 'build'
  # Route native output through cmd.exe (avoids PowerShell 5.1's false errors
  # on programs writing ordinary diagnostics to stderr), preserving exit code.
- $command = '"' + $gradleCmd + '" ' + $gradleArgs + ' 2>&1'
- Write-Host "Running: $gradleCmd $gradleArgs" -ForegroundColor DarkGray
- & cmd.exe /d /s /c $command | ForEach-Object { Write-Host $_ }
- $gradleExit = $LASTEXITCODE
+ Write-Host "Running: $gradleCmd $gradleArgs"
+ $gradleExit = Invoke-BuildLauncher $gradleCmd $gradleArgs
  if ($gradleExit -ne 0) { throw "Gradle build exited with $gradleExit for $Target. See $LogPath" }
  $expectedName = switch ($Target) {
-  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.2.1.jar' }
-  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.2.1.jar' }
-  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.2.1.jar' }
-  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.2.1.jar' }
-  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.2.1.jar' }
-  'fabric-1.20.1' { 'PlacablePlants-Expanded-Fabric-1.20.1-v1.2.1.jar' }
-  'fabric-1.21.1' { 'PlacablePlants-Expanded-Fabric-1.21.1-v1.2.1.jar' }
-  'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.1.jar' }
-  'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.1.jar' }
-  'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.1.jar' }
-  'neoforge-26.4.x' { 'PlacablePlants-Expanded-NeoForge-26.4.x-v1.2.1.jar' }
-  'fabric-26.4.x' { 'PlacablePlants-Expanded-Fabric-26.4.x-v1.2.1.jar' }
+  'forge-1.20.1'     { 'PlacablePlants-Expanded-Forge-1.20.1-v1.2.2.jar' }
+  'neoforge-1.21.1'  { 'PlacablePlants-Expanded-NeoForge-1.21.1-v1.2.2.jar' }
+  'neoforge-26.1.x'  { 'PlacablePlants-Expanded-NeoForge-26.1.x-v1.2.2.jar' }
+  'neoforge-26.2.x'  { 'PlacablePlants-Expanded-NeoForge-26.2.x-v1.2.2.jar' }
+  'neoforge-26.3.x'  { 'PlacablePlants-Expanded-NeoForge-26.3.x-v1.2.2.jar' }
+  'fabric-1.20.1' { 'PlacablePlants-Expanded-Fabric-1.20.1-v1.2.2.jar' }
+  'fabric-1.21.1' { 'PlacablePlants-Expanded-Fabric-1.21.1-v1.2.2.jar' }
+  'fabric-26.1.x' { 'PlacablePlants-Expanded-Fabric-26.1.x-v1.2.2.jar' }
+  'fabric-26.2.x' { 'PlacablePlants-Expanded-Fabric-26.2.x-v1.2.2.jar' }
+  'fabric-26.3.x' { 'PlacablePlants-Expanded-Fabric-26.3.x-v1.2.2.jar' }
+  'neoforge-26.4.x' { 'PlacablePlants-Expanded-NeoForge-26.4.x-v1.2.2.jar' }
+  'fabric-26.4.x' { 'PlacablePlants-Expanded-Fabric-26.4.x-v1.2.2.jar' }
   default { throw "Unknown build target: $Target" }
  }
  $jars = @(Get-ChildItem (Join-Path $project 'build\libs') -Filter $expectedName -File -ErrorAction SilentlyContinue)
  if ($jars.Count -ne 1) { throw "Expected one distributable JAR $expectedName; found $($jars.Count)." }
- Copy-Item $jars[0].FullName (Join-Path $distDir $expectedName) -Force
+ Copy-BuildArtifact $jars[0].FullName (Join-Path $distDir $expectedName)
  Write-Host "Collected: $expectedName" -ForegroundColor Green
 } finally {
  Pop-Location
@@ -134,3 +137,6 @@ try {
  else { $env:GRADLE_USER_HOME=$previousGradleHome }
  if ($transcriptStarted) { try { Stop-Transcript | Out-Null } catch {} }
 }
+
+}
+Invoke-GuardedTargetBuild $Target (Join-Path $Root "versions\$Target") { Invoke-PlacableBuild }

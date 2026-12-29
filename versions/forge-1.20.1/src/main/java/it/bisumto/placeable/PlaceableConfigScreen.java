@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public final class PlaceableConfigScreen extends Screen {
     private static final String[] NAMES = {
             "Placement Blacklist", "Worldgen Surface Blacklist", "Plant Placement Blacklist",
-            "Plant Worldgen Blacklist", "Additional Placeable Plants", "Expanded Worldgen Placement"
+            "Plant Worldgen Blacklist", "Additional Placeable Plants", "Additional Block Placements", "Expanded Worldgen Placement"
     };
     private static final String[] DESCRIPTIONS = {
             "Surfaces that disallow expanded plant placement, both manually and during world generation.",
@@ -22,8 +22,11 @@ public final class PlaceableConfigScreen extends Screen {
             "Plants that keep their vanilla placement rules when placed by a player.",
             "Plants that keep their vanilla placement rules during world generation.",
             "Additional block IDs or #tags that should use the expanded placement rules. Useful for modded plants.",
+            AdditionalBlockPlacements.SYNTAX + " " + AdditionalBlockPlacements.PRIORITY
+                    + " These supports apply outside world generation.",
             "Enable expanded plant placement during world generation. Disabling this does not affect manual placement."
     };
+    private static final int WORLDGEN_TOGGLE = 6;
     private static final int ROW_HEIGHT = 31;
     private static final int TOP = 49;
     private final Screen parent;
@@ -50,10 +53,10 @@ public final class PlaceableConfigScreen extends Screen {
         for (int i = firstRow; i < Math.min(NAMES.length, firstRow + rowCount); i++) {
             final int index = i;
             int y = TOP + (i - firstRow) * ROW_HEIGHT;
-            String value = i == 5 ? (PlaceableUiValues.worldgenEnabled() ? "ON" : "OFF") :
+            String value = i == WORLDGEN_TOGGLE ? (PlaceableUiValues.worldgenEnabled() ? "ON" : "OFF") :
                     "Edit... (" + PlaceableUiValues.read(i).size() + ")";
             addRenderableWidget(Button.builder(Component.literal(value), button -> {
-                if (index == 5) {
+                if (index == WORLDGEN_TOGGLE) {
                     try {
                         PlaceableUiValues.setWorldgenEnabled(!PlaceableUiValues.worldgenEnabled());
                         rebuild();
@@ -138,10 +141,14 @@ public final class PlaceableConfigScreen extends Screen {
                         .bounds(left + panelWidth - 96, 78 + row * 23, 78, 20).build());
             }
             int actionY = height - 79;
+            boolean supportList = index == PlaceableUiValues.ADDITIONAL_BLOCK_PLACEMENTS;
             custom = addRenderableWidget(new EditBox(font, left, actionY, panelWidth - 72, 20,
                     Component.literal("Block ID or #tag")));
             custom.setMaxLength(240);
-            custom.setHint(Component.literal("modid:block or #modid:tag"));
+            custom.setHint(Component.literal(supportList ? AdditionalBlockPlacements.EXAMPLE : "modid:block or #modid:tag"));
+            if (supportList) {
+                custom.setTooltip(Tooltip.create(Component.literal(DESCRIPTIONS[index])));
+            }
             addRenderableWidget(Button.builder(Component.literal("Add"), b -> addCustom())
                     .bounds(left + panelWidth - 67, actionY, 67, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())

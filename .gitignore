@@ -1,4 +1,4 @@
-# Gradle caches and build outputs
+# Per-target Gradle caches and build outputs
 /.gradle-user-home/
 /.gradle/
 /build/

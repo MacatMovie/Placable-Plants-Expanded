@@ -19,6 +19,7 @@ public class PlaceableConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PLANT_WORLDGEN_BLACKLIST;
     public static final ForgeConfigSpec.BooleanValue DISABLE_EXPANDED_WORLDGEN_PLACEMENT;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ADDITIONAL_PLACEABLE_PLANTS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ADDITIONAL_BLOCK_PLACEMENTS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -100,9 +101,32 @@ public class PlaceableConfig {
                         PlaceableConfig::isValidBlacklistEntry
                 );
 
+        ADDITIONAL_BLOCK_PLACEMENTS = builder
+                .comment(AdditionalBlockPlacements.SYNTAX, AdditionalBlockPlacements.PRIORITY,
+                        "Additional decorative supports used outside world generation. Empty by default.")
+                .defineListAllowEmpty(
+                        List.of("additional_block_placements"),
+                        () -> List.of(),
+                        entry -> entry instanceof String
+                );
+
         builder.pop();
 
         SPEC = builder.build();
+    }
+
+    private static final AdditionalBlockPlacements BLOCK_PLACEMENTS = new AdditionalBlockPlacements(
+            () -> SPEC.isLoaded() ? ADDITIONAL_BLOCK_PLACEMENTS.get() : List.of(),
+            PlaceableConfig::isValidConfigEntry,
+            id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)).orElse(null),
+            id -> TagKey.create(Registries.BLOCK, ResourceLocation.tryParse(id)));
+
+    static boolean hasAdditionalBlockPlacements() {
+        return BLOCK_PLACEMENTS.hasEntries();
+    }
+
+    static boolean isAdditionalSupport(BlockState floor) {
+        return BLOCK_PLACEMENTS.matches(floor);
     }
 
     public static boolean isValidConfigEntry(String entry) { return isValidBlacklistEntry(entry); }

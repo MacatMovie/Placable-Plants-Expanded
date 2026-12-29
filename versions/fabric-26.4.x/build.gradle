@@ -51,6 +51,9 @@ sourceSets.main.java {
     }
 }
 
+sourceSets.main.java.srcDir(rootProject.file('../../common/src/26.3plus/java'))
+sourceSets.main.java.exclude('**/AzaleaBlockMixin.java')
+
 tasks.named('processResources') {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand(version: project.version) }

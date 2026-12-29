@@ -1,0 +1,114 @@
+{
+  "ModName": "Placable Plants Expanded",
+  "Backend": "Build-Target.ps1",
+  "Targets": [
+    {
+      "Id": "fabric-1.20.1",
+      "Loader": "Fabric",
+      "Minecraft": "1.20.1",
+      "Client": false,
+      "Java": 21,
+      "Gradle": "8.14.3",
+      "Output": "dist"
+    },
+    {
+      "Id": "fabric-1.21.1",
+      "Loader": "Fabric",
+      "Minecraft": "1.21.1",
+      "Client": false,
+      "Java": 21,
+      "Gradle": "8.14.3",
+      "Output": "dist"
+    },
+    {
+      "Id": "fabric-26.1.x",
+      "Loader": "Fabric",
+      "Minecraft": "26.1.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.5.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "fabric-26.2.x",
+      "Loader": "Fabric",
+      "Minecraft": "26.2.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.5.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "fabric-26.3.x",
+      "Loader": "Fabric",
+      "Minecraft": "26.3.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.6.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "fabric-26.4.x",
+      "Loader": "Fabric",
+      "Minecraft": "26.4.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.8.2",
+      "Output": "dist"
+    },
+    {
+      "Id": "forge-1.20.1",
+      "Loader": "Forge",
+      "Minecraft": "1.20.1",
+      "Client": false,
+      "Java": 17,
+      "Gradle": "8.1.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "neoforge-1.21.1",
+      "Loader": "NeoForge",
+      "Minecraft": "1.21.1",
+      "Client": false,
+      "Java": 21,
+      "Gradle": "8.14.3",
+      "Output": "dist"
+    },
+    {
+      "Id": "neoforge-26.1.x",
+      "Loader": "NeoForge",
+      "Minecraft": "26.1.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.5.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "neoforge-26.2.x",
+      "Loader": "NeoForge",
+      "Minecraft": "26.2.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.5.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "neoforge-26.3.x",
+      "Loader": "NeoForge",
+      "Minecraft": "26.3.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.6.1",
+      "Output": "dist"
+    },
+    {
+      "Id": "neoforge-26.4.x",
+      "Loader": "NeoForge",
+      "Minecraft": "26.4.x",
+      "Client": false,
+      "Java": 25,
+      "Gradle": "9.8.2",
+      "Output": "dist"
+    }
+  ]
+}

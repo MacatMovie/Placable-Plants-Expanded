@@ -25,10 +25,11 @@ final class FabricConfigStore {
     private static final Logger LOGGER = LogManager.getLogger("placeable");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final String[] KEYS = {"placement_blacklist", "worldgen_blacklist", "plant_placement_blacklist",
-            "plant_worldgen_blacklist", "additional_placeable_plants"};
+            "plant_worldgen_blacklist", "additional_placeable_plants", "additional_block_placements"};
+    static final int ADDITIONAL_BLOCK_PLACEMENTS_INDEX = 5;
     private static final String WORLDGEN_KEY = "disable_expanded_worldgen_placement";
     private static final Snapshot DEFAULTS = new Snapshot(List.of(List.of(), List.of("#minecraft:leaves"),
-            List.of(), List.of("minecraft:lily_pad"), List.of()), false);
+            List.of(), List.of("minecraft:lily_pad"), List.of(), List.of()), false);
     private record Snapshot(List<List<String>> lists, boolean disableWorldgen) {}
     private static volatile Snapshot current = DEFAULTS;
     private static Path file;
@@ -51,12 +52,20 @@ final class FabricConfigStore {
             List<List<String>> lists = new ArrayList<>();
             for (int i = 0; i < KEYS.length; i++) {
                 if (!placement.has(KEYS[i])) { lists.add(DEFAULTS.lists().get(i)); continue; }
-                JsonArray arr = placement.getAsJsonArray(KEYS[i]);
+                boolean supportList = i == ADDITIONAL_BLOCK_PLACEMENTS_INDEX;
+                JsonElement list = placement.get(KEYS[i]);
+                if (supportList && !list.isJsonArray()) {
+                    lists.add(List.of());
+                    continue;
+                }
+                JsonArray arr = list.getAsJsonArray();
                 List<String> entries = new ArrayList<>();
                 for (JsonElement item : arr) {
                     if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()
-                            || !validEntry.test(item.getAsString().trim())) {
-                        LOGGER.warn("Ignoring invalid Placeable Plants entry in {}: {}", KEYS[i], item);
+                            || (!supportList && !validEntry.test(item.getAsString().trim()))) {
+                        if (!supportList) {
+                            LOGGER.warn("Ignoring invalid Placeable Plants entry in {}: {}", KEYS[i], item);
+                        }
                         continue;
                     }
                     entries.add(item.getAsString().trim());
@@ -91,7 +100,11 @@ final class FabricConfigStore {
     }
     private static synchronized void setList(int index, List<? extends String> entries) {
         List<String> clean = new ArrayList<>();
-        for (String entry : entries) if (entry != null && validator.test(entry.trim())) clean.add(entry.trim());
+        for (String entry : entries) {
+            if (entry != null && (index == ADDITIONAL_BLOCK_PLACEMENTS_INDEX || validator.test(entry.trim()))) {
+                clean.add(entry.trim());
+            }
+        }
         List<List<String>> lists = new ArrayList<>(current.lists());
         lists.set(index, List.copyOf(clean));
         commit(new Snapshot(List.copyOf(lists), current.disableWorldgen()));

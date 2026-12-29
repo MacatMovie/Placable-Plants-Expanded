@@ -139,3 +139,5 @@ idea {
 sourceSets.main.java.srcDir(rootProject.file('../../common/src/main/java'))
 sourceSets.main.java.srcDir(rootProject.file('../../common/src/26x/java'))
 sourceSets.main.java.srcDir(rootProject.file('../../common/src/26.2plus/java'))
+sourceSets.main.java.srcDir(rootProject.file('../../common/src/26.3plus/java'))
+sourceSets.main.java.exclude('**/AzaleaBlockMixin.java')

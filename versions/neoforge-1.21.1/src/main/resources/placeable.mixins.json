@@ -4,6 +4,7 @@
   "package": "it.bisumto.placeable.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AzaleaBlockMixin",
     "BambooSaplingBlockMixin",
     "BigDripleafBlockMixin",
     "BigDripleafSteamBlockMixin",

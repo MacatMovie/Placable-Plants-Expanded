@@ -55,16 +55,18 @@ public class Placeable {
         // Terrain slabs inherit their source block's expanded-placement blacklist rules.
         // Native slab behavior is untouched: false here merely declines our extra allowance.
         BlockState base = TerrainSlabsCompat.baseState(floor);
-        if (base != null) {
-            if (PlaceableConfig.isBlacklistedFloor(base, worldgen)
-                    || !TerrainSlabsCompat.allowsPlacement(plant, floor, world, pos)) {
-                return false;
-            }
-            return base.isFaceSturdy(world, pos, Direction.UP, SupportType.RIGID)
-                    || base.is(BlockTags.LEAVES) || base.is(Blocks.DIRT_PATH);
+        if (base != null && (PlaceableConfig.isBlacklistedFloor(base, worldgen)
+                || !TerrainSlabsCompat.allowsPlacement(plant, floor, world, pos))) {
+            return false;
         }
 
-        return Block.canSupportRigidBlock(world, pos) || floor.is(BlockTags.LEAVES) || floor.is(Blocks.DIRT_PATH);
+        boolean standardSupport = base == null
+                ? Block.canSupportRigidBlock(world, pos) || floor.is(BlockTags.LEAVES) || floor.is(Blocks.DIRT_PATH)
+                : base.isFaceSturdy(world, pos, Direction.UP, SupportType.RIGID)
+                        || base.is(BlockTags.LEAVES) || base.is(Blocks.DIRT_PATH);
+        return standardSupport || (!worldgen
+                && PlaceableConfig.isAdditionalSupport(floor)
+                && !AzaleaGrowthSupport.isCheckingSupport(plant, world, pos));
     }
 
     public static boolean shouldSkipExpandedPlacement(BlockState plant, BlockGetter world) {

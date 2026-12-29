@@ -15,7 +15,23 @@ public class PlaceableConfig {
     public static final FabricConfigStore.ListValue PLANT_PLACEMENT_BLACKLIST = new FabricConfigStore.ListValue(2);
     public static final FabricConfigStore.ListValue PLANT_WORLDGEN_BLACKLIST = new FabricConfigStore.ListValue(3);
     public static final FabricConfigStore.ListValue ADDITIONAL_PLACEABLE_PLANTS = new FabricConfigStore.ListValue(4);
+    public static final FabricConfigStore.ListValue ADDITIONAL_BLOCK_PLACEMENTS =
+            new FabricConfigStore.ListValue(FabricConfigStore.ADDITIONAL_BLOCK_PLACEMENTS_INDEX);
     public static final FabricConfigStore.BooleanValue DISABLE_EXPANDED_WORLDGEN_PLACEMENT = new FabricConfigStore.BooleanValue();
+
+    private static final AdditionalBlockPlacements BLOCK_PLACEMENTS = new AdditionalBlockPlacements(
+            ADDITIONAL_BLOCK_PLACEMENTS::get,
+            PlaceableConfig::isValidConfigEntry,
+            id -> BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).orElse(null),
+            id -> TagKey.create(Registries.BLOCK, Identifier.parse(id)));
+
+    static boolean hasAdditionalBlockPlacements() {
+        return BLOCK_PLACEMENTS.hasEntries();
+    }
+
+    static boolean isAdditionalSupport(BlockState floor) {
+        return BLOCK_PLACEMENTS.matches(floor);
+    }
 
     public static boolean isValidConfigEntry(String entry) { return isValidBlacklistEntry(entry); }
 
